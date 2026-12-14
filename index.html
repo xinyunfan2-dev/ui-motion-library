@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="sc-document">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FAFAF8">
+<title>UI 效果庫 · Motion &amp; Interaction Patterns</title>
+<!-- 原项目真实样式，按 showcase.html 的加载顺序 -->
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="controls.css">
+<link rel="stylesheet" href="agent.css">
+<link rel="stylesheet" href="completion.css">
+<link rel="stylesheet" href="concept.css">
+<link rel="stylesheet" href="ui-theme.css">
+<link rel="stylesheet" href="ui-notebook.css">
+<link rel="stylesheet" href="ui-markers.css">
+<link rel="stylesheet" href="policy-deck.css">
+<link rel="stylesheet" href="policy-pull.css">
+<link rel="stylesheet" href="hero-transition.css">
+<link rel="stylesheet" href="liquid-controls.css">
+<link rel="stylesheet" href="refine.css">
+<link rel="stylesheet" href="experience.css">
+<style>
+/* 效果库自身外壳样式（不覆盖原引擎变量） */
+:root{ --lib-line:#e8e1db; }
+.lib-wrap{ max-width:1240px; margin:0 auto; padding:0 var(--page-gutter,24px); }
+.lib-header{ padding:52px 0 24px; border-bottom:1px solid var(--border); }
+.lib-header .eyebrow{ font:10px/1.6 var(--font-mono); letter-spacing:.12em; text-transform:uppercase; color:var(--primary); margin:0 0 14px; }
+.lib-header h1{ font-size:clamp(32px,5.4vw,50px); font-weight:600; letter-spacing:-.045em; line-height:1.05; margin:0 0 10px; color:var(--ink); }
+.lib-header p{ max-width:620px; color:var(--muted); font-size:14px; line-height:1.7; margin:0; }
+
+/* 左右分栏：左侧导航 + 右侧单效果内容 */
+.lib-layout{ display:grid; grid-template-columns:250px minmax(0,1fr); gap:28px; align-items:start; margin-top:26px; }
+.lib-side{ position:sticky; top:20px; }
+.lib-side .side-label{ font:10px/1.6 var(--font-mono); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; }
+.lib-nav{ list-style:none; padding:0; margin:0; }
+.lib-nav-group{ margin:0 0 18px; }
+.lib-nav-group-title{ font:10px/1.6 var(--font-mono); letter-spacing:.1em; text-transform:uppercase; color:var(--primary-ink,var(--primary)); margin:0 0 6px; padding-left:14px; }
+.lib-nav-item{ display:block; width:100%; text-align:left; border:0; background:none; cursor:pointer; padding:9px 0 9px 14px; position:relative; color:var(--muted); font-size:14px; border-left:1px solid var(--border); margin-left:4px; }
+.lib-nav-item .n{ font:10px/1 var(--font-mono); color:var(--muted); display:block; margin-bottom:2px; }
+.lib-nav-item:hover{ color:var(--ink); }
+.lib-nav-item.active{ color:var(--primary-ink,var(--primary)); font-weight:600; border-left-color:var(--primary); }
+.lib-nav-item.active .n{ color:var(--primary-ink,var(--primary)); }
+
+.lib-stage{ min-width:0; }
+.lib-fx-card{ border:1px solid var(--border); border-radius:16px; overflow:hidden; background:var(--background); }
+.lib-fx-head{ padding:20px 24px 16px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; justify-content:space-between; }
+.lib-fx-title{ min-width:0; flex:1; }
+.lib-num{ font:10px/1.6 var(--font-mono); color:var(--primary); letter-spacing:.1em; margin:0 0 5px; }
+.lib-fx-title h2{ font-size:24px; font-weight:600; letter-spacing:-.025em; margin:0 0 5px; color:var(--ink); }
+.lib-fx-title h2 .en{ font-weight:400; color:var(--muted); font-size:15px; margin-left:10px; }
+.lib-fx-title p{ color:var(--muted); font-size:13px; line-height:1.6; margin:0; max-width:620px; }
+.lib-tags{ display:flex; flex-wrap:wrap; gap:6px; }
+.lib-tag{ font:11px/1 var(--font-mono); color:var(--primary-ink,var(--primary)); background:var(--primary-soft,#fff0ea); border:1px solid var(--primary-line,#f2c6b8); padding:5px 9px; border-radius:6px; white-space:nowrap; }
+.lib-tag.term{ color:var(--priority-3-ink,#347665); background:var(--priority-3-surface,#dcefe8); border-color:transparent; }
+.lib-demo{ padding:30px 26px; border-bottom:1px solid var(--border); }
+.lib-demo-label{ font:10px/1.6 var(--font-mono); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:18px; display:flex; align-items:center; gap:8px; }
+.lib-demo-label::before{ content:""; width:7px; height:7px; border-radius:50%; background:var(--primary); }
+.lib-actions{ display:flex; flex-wrap:wrap; gap:8px; padding:14px 24px 20px; }
+.lib-copy{ font:12px/1 var(--font-mono); display:inline-flex; align-items:center; gap:7px; padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--background); color:var(--ink); cursor:pointer; }
+.lib-copy:hover{ border-color:var(--primary); color:var(--primary-ink,var(--primary)); }
+.lib-copy.done{ border-color:var(--priority-3-ink,#347665); color:var(--priority-3-ink,#347665); }
+.lib-copy svg{ width:13px; height:13px; flex:none; }
+.lib-footer{ padding:40px 0 70px; color:var(--muted); font:11px/1.7 var(--font-mono); text-align:center; }
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.lib-fx-card{ animation:rise .35s ease both; }
+@media(max-width:760px){
+  .lib-layout{ grid-template-columns:1fr; }
+  .lib-side{ position:static; }
+  .lib-nav{ border-left:0; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:2px; padding-top:4px; }
+  .lib-nav-item{ padding:8px 12px; border-radius:8px; }
+  .lib-nav-item.active::before{ display:none; }
+  .lib-nav-item.active{ background:var(--primary-soft,#fff0ea); }
+  .lib-nav-item .n{ display:none; }
+}
+</style>
+</head>
+<body class="sc-page">
+<div class="lib-wrap">
+  <header class="lib-header">
+    <p class="eyebrow">Motion &amp; Interaction Pattern Library</p>
+    <h1>UI 效果庫 · 可复用动效</h1>
+    <p>每个效果都附「实时预览、专业术语标签、核心代码、描述词、提示词」。核心代码直接来自原引擎源文件，复制即原样可用。可部署到 Vercel。</p>
+  </header>
+  <div class="lib-layout">
+    <aside class="lib-side">
+      <p class="side-label">效果列表</p>
+      <nav class="lib-nav" id="nav"></nav>
+    </aside>
+    <main class="lib-stage" id="stage"></main>
+  </div>
+  <footer class="lib-footer">patterns extracted from Policy Lens prototype · single-file static · real engine source</footer>
+</div>
+
+<!-- 原项目真实引擎 JS，按 showcase.html 的加载顺序 -->
+<script src="demo-data.js"></script>
+<script src="agent-replies.js"></script>
+<script src="agent-motion.js"></script>
+<script src="completion-motion.js"></script>
+<script src="concept-data.js"></script>
+<script src="concept-motion.js"></script>
+<script src="hero-transition.js"></script>
+<script src="policy-fixtures.js"></script>
+<script src="policy-deck.js"></script>
+<script src="policy-pull.js"></script>
+<script src="policy-workbench.js"></script>
+<script src="surface-motion.js"></script>
+<script src="showcase-chat.js"></script>
+<script src="liquid-controls.js"></script>
+<script src="toggle-motion.js"></script>
+
+<script>
+/* ============================================================
+   效果数据。files 是复制「核心代码」时读取的真实源文件。
+   demo(host) 用原项目真实引擎挂载。
+============================================================ */
+const FX = [
+{
+  id:'concept', cat:'品牌动效', group:'转场与开场',
+  title:'概念点阵开场', en:'Dot-matrix concept intro',
+  desc:'圆点先组成货币/盾牌/纸张图标轮播，再重组为 5×7 点阵字形逐字拼出品牌名，最后点阵淡出、实体粗体字淡入。',
+  tags:['dot-matrix','bitmap glyph','icon cycle','stagger reveal','brand intro'],
+  terms:['点阵字形','图标轮播','逐位揭示','品牌开场'],
+  files:['concept-motion.js','concept.css','concept-data.js'],
+  prompt:'一段品牌开场动画：先用 5×7 点阵快速轮播货币、盾牌、纸张三个图标，随后所有圆点重组，逐个拼出英文品牌名，最后点阵淡出、实体粗体字淡入。单色圆点，深色文字，节奏紧凑。',
+  descCopy:'概念点阵开场：5×7 点阵先轮播货币/盾牌/纸张图标，再重组为点阵字形拼出品牌名，最后点阵淡出、实体粗体字淡入。适合首屏 brand intro。',
+  demo(host){
+    const stage = document.createElement('div');
+    stage.className = 'concept-stage';
+    host.appendChild(stage);
+    window.PolicyConceptMotion.mount(stage, { ...window.PolicyConceptData, autoplay:true });
+  }
+},
+{
+  id:'hero', cat:'转场动效', group:'转场与开场',
+  title:'共享元素转场', en:'Shared-element hero handoff',
+  desc:'概念标题从概念区的名字位置，通过测量前后矩形（translate + scale）补间，飞到最终标题位置；纸张与副标题同步接入。',
+  tags:['shared-element','geometry handoff','FLIP','hero transition'],
+  terms:['共享元素','几何交接','FLIP 转场','Hero 过渡'],
+  files:['hero-transition.js','hero-transition.css'],
+  prompt:'共享元素转场：开场动画结束后，标题文字从概念名位置通过 translate+scale 补间平滑飞到最终标题位，副标题淡入上移，纸张以旋转姿态归位，背景光晕同步过渡。',
+  descCopy:'共享元素转场：标题文字经 translate+scale 补间从概念名位置飞到最终标题位，纸张旋转归位，副标题淡入，背景光晕过渡。',
+  demo(host){
+    host.innerHTML = `<div class="ht-stage" data-hero>
+      <div class="concept-stage ht-concept" data-hero-concept hidden></div>
+      <div class="ht-home" data-hero-home>
+        <div>
+          <h2 class="ht-name" data-hero-name><span data-hero-name-text>Policy <span class="ht-name-accent">Lens</span></span></h2>
+          <div class="ht-copy" data-hero-copy><h2>你的保單，<br><span class="ht-heading-mark">付款前先看清。</span></h2></div>
+        </div>
+      </div>
+    </div>`;
+    const h = host.querySelector('[data-hero]');
+    const hero = window.PolicyHeroTransition.mount(h);
+    hero.play();
+  }
+},
+{
+  id:'tiltedpaper', cat:'卡片动效', group:'卡片',
+  title:'倾斜折叠纸张', en:'Tilted folded paper',
+  desc:'纸张做成略微倾斜的立体纸片，带折叠角、投影，三张卡各带不同落位角度。',
+  tags:['tilted card','folded corner','drop shadow','rotated sheet'],
+  terms:['倾斜纸片','折叠角','投影','立体卡片'],
+  files:['policy-deck.css','policy-fixtures.js'],
+  prompt:'倾斜折叠纸张：每张纸旋转 -2°~2°，右下角一个折叠三角角标、柔和投影，底部有模拟条款横线。选中回正并加深阴影。',
+  descCopy:'倾斜折叠纸张卡片：纸片旋转 ±2°、右下折叠角、柔和投影，底部模拟条款横线。',
+  demo(host){
+    const deck = window.PolicyDeck.mount(host, { items: window.PolicyFixtures.items });
+    host._deck = deck;
+  }
+},
+{
+  id:'dragswap', cat:'卡片动效', group:'卡片',
+  title:'拖拽交换卡片', en:'Drag-to-reorder cards',
+  desc:'拖动一张卡到另一张上即可交换位置，落位用 FLIP 动画平滑归位；键盘方向键可移动。',
+  tags:['drag-to-reorder','FLIP animation','pointer gesture','drop target'],
+  terms:['拖拽排序','FLIP 动画','指针手势','落位动画'],
+  files:['policy-deck.js','policy-deck.css'],
+  prompt:'可拖拽排序卡片：按住拖动一张卡到目标上交换，落位用 FLIP 动画平滑归位，拖拽中卡跟随指针并随位移轻微旋转，目标显示虚线提示。',
+  descCopy:'拖拽交换卡片：拖动交换位置，落位 FLIP 动画归位，拖拽中跟随指针微旋，目标虚线提示。',
+  demo(host){
+    const deck = window.PolicyDeck.mount(host, { items: window.PolicyFixtures.items });
+    host._deck = deck;
+  }
+},
+{
+  id:'tether', cat:'连接动效', group:'连接与对话',
+  title:'书签牵引飞行', en:'Bookmark tether flight',
+  desc:'书签 token 沿带下垂的贝塞尔曲线，从源卡片飞到目标位置并落位展开，全程带牵引线。',
+  tags:['tether animation','bezier flight','bookmark travel','path easing'],
+  terms:['牵引线','贝塞尔飞行','书签转移','路径缓动'],
+  files:['policy-pull.js','policy-pull.css'],
+  prompt:'书签牵引飞行：token 从源卡片沿带下垂的贝塞尔曲线飞到目标，带牵引线，分 aim/wrap/tension/carry/landing 五阶段，落位轻微展开。',
+  descCopy:'书签牵引飞行：token 沿贝塞尔曲线从源飞到目标，带牵引线，五阶段飞行动画。',
+  demo(host){
+    host.innerHTML = `<div style="display:flex;gap:40px;align-items:flex-start">
+      <div style="flex:0 0 180px"><div data-pull-source style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px;font-size:13px">源卡片<br><span style="color:var(--muted)">拖一則筆記過去</span></div></div>
+      <div style="flex:1"><div data-pull-target style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:18px;font-size:13px">目標筆記區</div></div>
+    </div>
+    <div class="sc-actions" style="margin-top:14px"><button data-pull-play type="button">播放牽引</button></div>`;
+    const overlay = document.createElement('div');
+    overlay.className = 'pp-layer';
+    overlay.style.position='fixed';
+    host.appendChild(overlay);
+    const pull = window.PolicyPull.mount(overlay, { token:'bookmark' });
+    host.querySelector('[data-pull-play]').addEventListener('click',()=>{
+      const s = host.querySelector('[data-pull-source]');
+      const t = host.querySelector('[data-pull-target]');
+      pull.play({ id:'demo', sourceElement:s, targetElement:t });
+    });
+    host._pull = pull;
+  }
+},
+{
+  id:'completion', cat:'完成动效', group:'转场与开场',
+  title:'彩虹光扫过', en:'Spectral sweep reveal',
+  desc:'一道黄/粉/紫/青/薄荷多彩光带自上扫过，内容用 mask 逐行揭示，行随光带轻微变形。',
+  tags:['spectral sweep','mask reveal','wave distortion','gradient blur'],
+  terms:['光谱扫过','遮罩揭示','行变形','渐变光带'],
+  files:['completion-motion.js','completion.css'],
+  prompt:'完成态揭示：黄粉紫青薄荷五色柔和光带自上扫过，内容列表用 mask-image 从顶部逐行揭示并去模糊，每行随光带做轻微 translateY+skewY 变形。',
+  descCopy:'彩虹光扫过：五色柔和光带自上扫过，内容 mask 逐行揭示去模糊，每行轻微变形。',
+  demo(host){
+    host.innerHTML = `<style>
+      .completion-reveal .completion-wave,
+      .completion-reveal .completion-wave-glow{
+        mix-blend-mode: normal;
+        background:
+          radial-gradient(ellipse at 12% 22%, #ffe95c 0%, transparent 45%),
+          radial-gradient(ellipse at 47% 36%, #ff5ca8 0%, transparent 55%),
+          radial-gradient(ellipse at 74% 57%, #a66bff 0%, transparent 52%),
+          radial-gradient(ellipse at 62% 82%, #38d6f5 0%, transparent 51%),
+          radial-gradient(ellipse at 88% 91%, #3fe8a0 0%, transparent 48%);
+      }
+    </style>
+    <div class="completion-reveal" style="height:auto;max-height:none">
+      <div class="completion-document" data-reveal-content>
+        <article class="completion-row" data-reveal-row><span class="completion-row-number">01</span><div><p>檢查條款中的排除項目</p></div></article>
+        <article class="completion-row" data-reveal-row><span class="completion-row-number">02</span><div><p>確認關鍵名詞與條件</p></div></article>
+        <article class="completion-row" data-reveal-row><span class="completion-row-number">03</span><div><p>比較相關支援說明</p></div></article>
+        <article class="completion-row" data-reveal-row><span class="completion-row-number">04</span><div><p>保留一則補充註記</p></div></article>
+      </div>
+    </div>
+    <div class="sc-actions" style="margin-top:14px"><button data-reveal-play type="button">播放揭示</button></div>`;
+    const reveal = window.PolicyCompletionReveal.mount(host.querySelector('.completion-reveal'));
+    host.querySelector('[data-reveal-play]').addEventListener('click',()=>reveal.play());
+    host._reveal = reveal;
+  }
+},
+{
+  id:'bubble', cat:'对话动效', group:'连接与对话',
+  title:'消息气泡弹出', en:'Message bubble launch',
+  desc:'新气泡从输入框位置 translate+scale+去模糊弹到对话流，回复段落以 40ms 间隔依次淡入上移。',
+  tags:['bubble launch','spring entrance','stagger reveal','deblur'],
+  terms:['气泡弹出','弹簧入场','分段淡入','去模糊'],
+  files:['agent-motion.js','agent.css'],
+  prompt:'消息气泡弹入：从输入框位置 translate+scale+去模糊弹到对话流，带 66% 处 overshoot，回复段落 40ms 间隔分段淡入上移。',
+  descCopy:'消息气泡弹入：从输入框位置 translate+scale+去模糊弹出，带 overshoot，段落分段淡入。',
+  demo(host){
+    host.innerHTML = `<div class="agent-workspace" style="height:auto;max-height:none">
+      <div class="agent-layout" style="grid-template-columns:1fr">
+        <div class="agent-conversation" style="border-right:0">
+          <div class="agent-feed" data-bubble-feed style="max-height:280px"><div class="agent-stack" data-bubble-stack></div></div>
+          <form class="agent-composer" data-bubble-form>
+            <textarea data-agent-draft placeholder="航班延誤條件怎樣寫？" rows="2"></textarea>
+            <div class="agent-composer-toolbar">
+              <button aria-label="送出問題" class="agent-send-button" data-bubble-send type="submit">↑</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>`;
+    const stack = host.querySelector('[data-bubble-stack]');
+    const feed = host.querySelector('[data-bubble-feed]');
+    const field = host.querySelector('[data-agent-draft]');
+    const form = host.querySelector('[data-bubble-form]');
+    const send = host.querySelector('[data-bubble-send]');
+    const motion = window.PolicyAgentMotion;
+    function addUser(text){
+      const n = document.createElement('article'); n.className='agent-message user'; n.innerHTML='<p>'+text+'</p>'; stack.appendChild(n); return n;
+    }
+    function addReply(text){
+      const n = document.createElement('article'); n.className='agent-message assistant';
+      n.innerHTML = '<span class="agent-response-label">虛構示例</span><h3>航班延誤</h3>'+text.split('。').filter(Boolean).map(p=>'<p>'+p+'。</p>').join('');
+      stack.appendChild(n); return n;
+    }
+    async function submit(){
+      const q = field.value.trim() || '航班延誤條件怎樣寫？';
+      const fromRect = field.getBoundingClientRect();
+      const bubble = addUser(q);
+      field.value='';
+      await motion.launch({ bubble, composer: form, field, feed, button: send, fromRect });
+      const reply = addReply('連續延誤超過 6 小時，每連續 6 小時支付人民幣 200 元，累計上限人民幣 1,000 元。');
+      await motion.reveal({ element: reply, feed });
+    }
+    form.addEventListener('submit', e=>{ e.preventDefault(); submit(); });
+    send.addEventListener('click', ()=>submit());
+  }
+},
+{
+  id:'accordion', cat:'转场动效', group:'转场与开场',
+  title:'折叠展开面板', en:'Accordion disclosure',
+  desc:'面板展开/收起高度平滑补间，收起前克隆快照残影避免闪烁，展开内容淡入。',
+  tags:['accordion','disclosure','height transition','snapshot ghost'],
+  terms:['手风琴','高度补间','快照残影','展开收起'],
+  files:['surface-motion.js'],
+  prompt:'折叠展开面板：点击标题展开/收起，内容高度 JS 测量补间，收起前克隆快照残影防闪烁，展开内容淡入上移。',
+  descCopy:'手风琴面板：高度测量补间，收起克隆快照残影，展开内容淡入。',
+  demo(host){
+    host.innerHTML = `<details open><summary>條款摘要</summary><div class="body" style="padding:10px 0">這是可折疊的內容區域，展開時高度平滑過渡。</div></details>
+    <details><summary>保障範圍</summary><div class="body" style="padding:10px 0">第二個折疊面板，支持多個並列。</div></details>`;
+    window.PolicySurfaceMotion.mount(host);
+  }
+},
+{
+  id:'gridpaper', cat:'纸张纹理', group:'纸张与色彩',
+  title:'网格纸张背景', en:'Grid paper background',
+  desc:'浅色纸面铺一层 24px 淡网格线，营造笔记本方格纸质感。',
+  tags:['grid paper','graph paper','background texture','notebook'],
+  terms:['方格纸','网格背景','纸面纹理','笔记本'],
+  files:['ui-notebook.css'],
+  prompt:'方格纸背景：浅米色纸面用两重 linear-gradient 铺 24px 淡网格线，营造笔记本方格纸质感。',
+  descCopy:'方格纸背景：浅色纸面 + 24px 双 linear-gradient 淡网格线。',
+  demo(host){
+    host.innerHTML = `<div class="pl-grid-paper" style="height:160px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:20px"><span style="color:var(--muted)">24px 网格底纹</span></div>`;
+  }
+},
+{
+  id:'ruledlist', cat:'纸张纹理', group:'纸张与色彩',
+  title:'规则线列表', en:'Ruled list',
+  desc:'信息排成单列规则线行，细线分隔，标题与说明分栏，营造纸张阅读感。',
+  tags:['ruled lines','notebook list','single-column','reading rhythm'],
+  terms:['规则线','单列列表','阅读节奏','纸张排版'],
+  files:['ui-notebook.css'],
+  prompt:'规则线列表：信息单列排布，每行上下细规则线分隔，标题在左说明在右，营造纸张纵向阅读节奏。',
+  descCopy:'规则线列表：单列细线分隔的阅读式排版，标题与说明分栏。',
+  demo(host){
+    host.innerHTML = `<ul class="pl-ruled-list" style="margin:0">
+      <li style="display:grid;grid-template-columns:1fr 1.4fr;gap:16px"><strong>保障範圍</strong><span style="color:var(--muted)">住院、門診及藥費的基本保障說明。</span></li>
+      <li style="display:grid;grid-template-columns:1fr 1.4fr;gap:16px"><strong>除外責任</strong><span style="color:var(--muted)">列出不在保障範圍內的活動與情境。</span></li>
+      <li style="display:grid;grid-template-columns:1fr 1.4fr;gap:16px"><strong>索償流程</strong><span style="color:var(--muted)">提交單據、審核與賠付的步驟說明。</span></li>
+    </ul>`;
+  }
+},
+{
+  id:'marker', cat:'色彩系统', group:'纸张与色彩',
+  title:'标记高亮', en:'Marker highlight swatches',
+  desc:'20 种参考色 + 4 级优先级高亮，深色墨字配浅色底，对比度均超 4.5:1。',
+  tags:['marker highlight','inline swatch','priority palette','WCAG contrast'],
+  terms:['荧光高亮','行内色块','优先级色板','对比度'],
+  files:['ui-markers.css'],
+  prompt:'标记高亮色板：20 种命名色，深墨字配浅底，行内可多行断行；另设 4 级优先级（樱桃/琥珀/青/紫），全部对比度 ≥4.5:1。',
+  descCopy:'标记高亮色板：20 种命名色 + 4 级优先级色，全部 WCAG 对比度 ≥4.5:1。',
+  demo(host){
+    const names=['Purple','Pink','Cherry','Red','Vermilion','Orange','Amber','Yellow','Lime','Shamrock','Green','Teal','Mint','Turquoise','Sky','Blue','Indigo','Sapphire','Violet','Grape'];
+    host.innerHTML = `<div class="sc-palette" style="margin:0">`+names.map((n,i)=>`<div class="sc-swatch"><mark class="pl-marker" data-marker="${i+1}">${n}</mark><small>${String(i+1).padStart(2,'0')}／文字＋底色</small></div>`).join('')+`</div>`;
+  }
+},
+];
+
+/* ============ 复制逻辑 ============ */
+async function copyText(text, btn){
+  const done=()=>{ btn.classList.add('done'); const s=btn.querySelector('span'); const old=s.textContent; s.textContent='已复制'; setTimeout(()=>{btn.classList.remove('done');s.textContent=old;},1400); };
+  if(navigator.clipboard && navigator.clipboard.writeText){ try{ await navigator.clipboard.writeText(text); done(); }catch(e){ fallback(text,done); } }
+  else fallback(text,done);
+}
+function fallback(text,done){
+  const ta=document.createElement('textarea'); ta.value=text; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){} document.body.removeChild(ta);
+}
+
+/* ============ 构建 UI：左侧导航 + 右侧单效果 ============ */
+const nav = document.getElementById('nav');
+const stage = document.getElementById('stage');
+let activeIndex = 0;
+
+function buildNav(){
+  nav.innerHTML='';
+  const order=['转场与开场','卡片','连接与对话','纸张与色彩'];
+  order.forEach(g=>{
+    const items=FX.map((f,i)=>({f,i})).filter(x=>x.f.group===g);
+    if(!items.length) return;
+    const groupEl=document.createElement('div');
+    groupEl.className='lib-nav-group';
+    const title=document.createElement('p');
+    title.className='lib-nav-group-title';
+    title.textContent=g;
+    groupEl.appendChild(title);
+    items.forEach(({f,i})=>{
+      const b=document.createElement('button');
+      b.className='lib-nav-item'+(i===activeIndex?' active':'');
+      b.setAttribute('data-liquid','off');
+      b.innerHTML = `<span class="n">${String(i+1).padStart(2,'0')}</span>${f.title}`;
+      b.onclick=()=>{ activeIndex=i; buildNav(); renderStage(); };
+      groupEl.appendChild(b);
+    });
+    nav.appendChild(groupEl);
+  });
+}
+
+function renderStage(){
+  const f=FX[activeIndex];
+  const tags=f.tags.map(t=>`<span class="lib-tag term">${t}</span>`).join('')+f.terms.map(t=>`<span class="lib-tag">${t}</span>`).join('');
+  stage.innerHTML=`<div class="lib-fx-card">
+    <div class="lib-fx-head">
+      <div class="lib-fx-title">
+        <p class="lib-num">${String(activeIndex+1).padStart(2,'0')} · ${f.cat}</p>
+        <h2>${f.title}<span class="en">${f.en}</span></h2>
+        <p>${f.desc}</p>
+      </div>
+      <div class="lib-tags">${tags}</div>
+    </div>
+    <div class="lib-demo"><div class="lib-demo-label">Live preview</div><div class="demo-host"></div></div>
+    <div class="lib-actions">
+      <button class="lib-copy" data-k="code" data-liquid="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>复制核心代码</span></button>
+      <button class="lib-copy" data-k="desc" data-liquid="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>复制描述词</span></button>
+      <button class="lib-copy" data-k="prompt" data-liquid="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8l7-5 7 5"/></svg><span>复制提示词</span></button>
+    </div>
+  </div>`;
+  const host=stage.querySelector('.demo-host');
+  try{ f.demo(host); }catch(e){ host.innerHTML='<span style="color:var(--muted)">demo 渲染错误</span>'; console.error(e); }
+  stage.querySelectorAll('.lib-copy').forEach(btn=>{
+    btn.onclick=async ()=>{
+      const k=btn.dataset.k;
+      if(k==='desc'){ copyText(f.descCopy,btn); return; }
+      if(k==='prompt'){ copyText(f.prompt,btn); return; }
+      try{
+        const parts=await Promise.all(f.files.map(async file=>{
+          const r=await fetch(file); if(!r.ok) throw new Error(file+' '+r.status);
+          return `/* ===== ${file} ===== */\n`+await r.text();
+        }));
+        copyText(parts.join('\n\n'), btn);
+      }catch(e){
+        copyText('无法读取源文件（'+e.message+'）。请通过本地服务器或 Vercel 部署后访问以复制完整源代码。', btn);
+      }
+    };
+  });
+}
+
+buildNav();
+renderStage();
+
+/* 效果库外壳自身的按钮不参与液态皮肤 */
+document.querySelectorAll('.lib-wrap button').forEach(b=>b.setAttribute('data-liquid','off'));
+</script>
+</body>
+</html>
